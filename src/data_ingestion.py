@@ -3,7 +3,8 @@ import pandas as pd
 import os
 from sklearn.model_selection import train_test_split
 import yaml
-
+with open("configs/config.yaml", "r") as f:
+    config = yaml.safe_load(f)
 
 def load_data(data_url: str) -> pd.DataFrame:
     try:
@@ -22,9 +23,9 @@ def load_data(data_url: str) -> pd.DataFrame:
 
 def preprocess_data(df: pd.DataFrame) -> pd.DataFrame:
     try:
-        df.drop(columns=['tweet_id'], inplace=True)
-        final_df = df[df['sentiment'].isin(['happiness', 'sadness'])]
-        final_df['sentiment'].replace({'happiness': 1, 'sadness': 0}, inplace=True)
+        df.drop(columns=config['data']['drop_columns'], inplace=True)
+        final_df = df[df['sentiment'].isin(config['data']['sentiment_to_keep'])]
+        final_df['sentiment'].replace(config['data']['sentiment_mapping'], inplace=True)
         return final_df
     except KeyError as e:
         print(f"Error: Missing column {e} in the dataframe.")
@@ -51,7 +52,7 @@ def save_data(train_data: pd.DataFrame, test_data: pd.DataFrame, data_path: str)
 
 def main():
     try:
-        df = load_data(data_url='https://raw.githubusercontent.com/entbappy/Branching-tutorial/refs/heads/master/tweet_emotions.csv')
+        df = load_data(data_url=config['data']['data_url'])
         final_df = preprocess_data(df)
         train_data, test_data = train_test_split(final_df, test_size=0.2, random_state=42)
         save_data(train_data, test_data, data_path='data')

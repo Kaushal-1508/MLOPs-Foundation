@@ -14,13 +14,13 @@ X_test = test_data.iloc[:,0:-1].values
 y_test = test_data.iloc[:,-1].values
 
 y_pred = clf.predict(X_test)
-y_pred_proba = clf.predict_proba(X_test)[:, 1]
+y_pred_proba = clf.predict_proba(X_test)
 
 # Calculate evaluation metrics
 accuracy = accuracy_score(y_test, y_pred)
-precision = precision_score(y_test, y_pred)
-recall = recall_score(y_test, y_pred)
-auc = roc_auc_score(y_test, y_pred_proba)
+precision = precision_score(y_test, y_pred, average='weighted')
+recall = recall_score(y_test, y_pred, average='weighted')
+auc = roc_auc_score(y_test, y_pred_proba,multi_class='ovr', average='weighted')
 
 metrics_dict={
     'accuracy':accuracy,
